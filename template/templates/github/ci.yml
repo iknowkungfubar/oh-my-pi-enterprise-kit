@@ -1,0 +1,40 @@
+# Copy to .github/workflows/ci.yml only after tailoring repository setup and
+# governance/project.json. Full-SHA pins below corresponded to actions/checkout
+# v5 and actions/setup-python v6 at the 2026-08-26 research cutoff; review them
+# before use or upgrade.
+name: pr-verification
+
+on:
+  pull_request:
+  push:
+    branches: ["{{DEFAULT_BRANCH}}"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: pr-verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      # Add repository-specific, lockfile-enforced runtime/dependency setup here.
+      # Pin additional actions by reviewed full commit SHA and keep permissions
+      # least-privileged. Do not expose secrets to untrusted pull request code.
+
+      - name: Run governed PR profile
+        run: python3 scripts/agent/verify.py --config governance/project.json --profile pr

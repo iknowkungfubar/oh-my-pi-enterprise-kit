@@ -1,0 +1,70 @@
+{
+  "$schema": "./project.schema.json",
+  "schemaVersion": 1,
+  "project": "{{PROJECT_NAME}}",
+  "root": ".",
+  "sourceOfTruth": [
+    "AGENTS.md",
+    "{{PRIMARY_MANIFEST_OR_BUILD_FILE}}",
+    "{{PRIMARY_SCHEMA_OR_INTERFACE_PATH}}"
+  ],
+  "protectedPaths": [
+    "{{SECURITY_OR_PRODUCTION_SENSITIVE_PATH}}"
+  ],
+  "generatedPaths": [
+    "{{GENERATED_OR_VENDOR_PATH}}"
+  ],
+  "integrity": {
+    "failOnTrackedChangeDuringVerification": true,
+    "reportOutputLimitBytes": 20000
+  },
+  "riskTriggers": {
+    "tier2": [
+      "public API or schema",
+      "authentication, authorization, sensitive data, or trust boundary",
+      "dependency, build, CI, migration, concurrency, or cross-component behavior"
+    ],
+    "tier3": [
+      "production, release, deployment, destructive or irreversible action",
+      "secret or identity use/change, billing/spend, legal/privacy decision, external communication"
+    ]
+  },
+  "gates": [
+    {
+      "id": "knowledge-graph",
+      "description": "Validate durable repository knowledge graph structure and references",
+      "command": ["python3", "scripts/agent/validate_knowledge_graph.py", "docs/knowledge/graph.json"],
+      "required": true,
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "format",
+      "description": "Verify formatting without modifying files",
+      "command": ["{{FORMAT_CHECK_EXECUTABLE}}", "{{FORMAT_CHECK_ARGUMENT}}"],
+      "required": true,
+      "timeoutSeconds": 300
+    },
+    {
+      "id": "unit",
+      "description": "Run deterministic unit and regression tests",
+      "command": ["{{TEST_EXECUTABLE}}", "{{TEST_ARGUMENT}}"],
+      "required": true,
+      "timeoutSeconds": 900,
+      "environment": {
+        "CI": "true"
+      }
+    },
+    {
+      "id": "build",
+      "description": "Build the supported deliverable",
+      "command": ["{{BUILD_EXECUTABLE}}", "{{BUILD_ARGUMENT}}"],
+      "required": true,
+      "timeoutSeconds": 1200
+    }
+  ],
+  "profiles": {
+    "quick": ["knowledge-graph", "format", "unit"],
+    "pr": ["knowledge-graph", "format", "unit", "build"],
+    "release": ["knowledge-graph", "format", "unit", "build"]
+  }
+}

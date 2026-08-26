@@ -1,0 +1,40 @@
+{
+  "$schema": "../../governance/knowledge-graph.schema.json",
+  "schemaVersion": 1,
+  "project": "{{PROJECT_NAME}}",
+  "verifiedRevision": null,
+  "lastUpdated": null,
+  "nodes": [
+    {
+      "id": "component:{{COMPONENT_ID}}",
+      "type": "component",
+      "name": "{{COMPONENT_NAME}}",
+      "description": "{{DURABLE_COMPONENT_RESPONSIBILITY}}",
+      "status": "active",
+      "confidence": "high",
+      "evidence": ["{{REPOSITORY_PATH_OR_AUTHORITATIVE_URL}}"],
+      "tags": []
+    },
+    {
+      "id": "test:{{TEST_ID}}",
+      "type": "test",
+      "name": "{{TEST_SUITE_NAME}}",
+      "description": "{{PROPERTY_VERIFIED}}",
+      "status": "active",
+      "confidence": "high",
+      "evidence": ["{{TEST_PATH}}"],
+      "tags": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:{{COMPONENT_ID}}-verified-by-{{TEST_ID}}",
+      "from": "test:{{TEST_ID}}",
+      "type": "verifies",
+      "to": "component:{{COMPONENT_ID}}",
+      "status": "active",
+      "confidence": "high",
+      "evidence": ["{{TEST_PATH}}"]
+    }
+  ]
+}
